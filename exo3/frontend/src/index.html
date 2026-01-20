@@ -1,0 +1,50 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Exo3 Random Users via Tor</title>
+  <style>
+    body { font-family: Arial; max-width: 900px; margin: 30px auto; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; }
+    .card { border: 1px solid #ddd; border-radius: 12px; padding: 10px; text-align: center; }
+    img { width: 120px; height: 120px; border-radius: 999px; object-fit: cover; }
+  </style>
+</head>
+<body>
+  <h1>Random Users (via Tor)</h1>
+  <button onclick="loadUsers()">Reload</button>
+  <p id="ip">IP: ...</p>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    const API = "http://localhost:5000/api";
+
+    async function loadIp() {
+      const r = await fetch(`${API}/ip`);
+      const data = await r.json();
+      document.getElementById("ip").textContent = "IP: " + data.ip;
+    }
+
+    async function loadUsers() {
+      const r = await fetch(`${API}/users`);
+      const users = await r.json();
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+
+      for (const u of users) {
+        const div = document.createElement("div");
+        div.className = "card";
+        div.innerHTML = `
+          <img src="${u.photo}" />
+          <h3>${u.name}</h3>
+        `;
+        grid.appendChild(div);
+      }
+      loadIp();
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

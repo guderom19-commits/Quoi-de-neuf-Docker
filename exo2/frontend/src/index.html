@@ -1,0 +1,84 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>Exo2 CRUD Users</title>
+  <style>
+    body { font-family: Arial; max-width: 800px; margin: 30px auto; }
+    input { padding: 6px; margin: 4px; }
+    button { padding: 6px 10px; margin: 4px; cursor: pointer; }
+    pre { background: #f4f4f4; padding: 10px; border-radius: 8px; }
+  </style>
+</head>
+<body>
+  <h1>CRUD Users (SQLite)</h1>
+
+  <h2>Create user</h2>
+  <input id="username" placeholder="username" />
+  <input id="password" placeholder="password" />
+  <button onclick="createUser()">Create</button>
+
+  <h2>Users</h2>
+  <button onclick="loadUsers()">Refresh</button>
+  <pre id="out">...</pre>
+
+  <h2>Update / Delete</h2>
+  <input id="userId" placeholder="id" />
+  <input id="newUsername" placeholder="new username" />
+  <input id="newPassword" placeholder="new password" />
+  <button onclick="updateUser()">Update</button>
+  <button onclick="deleteUser()">Delete</button>
+
+  <script>
+    const API = "http://localhost:5000/api";
+
+    function show(data) {
+      document.getElementById("out").textContent = JSON.stringify(data, null, 2);
+    }
+
+    async function loadUsers() {
+      const r = await fetch(`${API}/users`);
+      show(await r.json());
+    }
+
+    async function createUser() {
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+
+      const r = await fetch(`${API}/users`, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+      });
+
+      show(await r.json());
+      loadUsers();
+    }
+
+    async function updateUser() {
+      const id = document.getElementById("userId").value;
+      const username = document.getElementById("newUsername").value;
+      const password = document.getElementById("newPassword").value;
+
+      const r = await fetch(`${API}/users/${id}`, {
+        method: "PUT",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ username, password })
+      });
+
+      show(await r.json());
+      loadUsers();
+    }
+
+    async function deleteUser() {
+      const id = document.getElementById("userId").value;
+
+      const r = await fetch(`${API}/users/${id}`, { method: "DELETE" });
+      show(await r.json());
+      loadUsers();
+    }
+
+    loadUsers();
+  </script>
+</body>
+</html>

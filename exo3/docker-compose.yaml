@@ -1,0 +1,23 @@
+services:
+  tor:
+    image: dperson/torproxy
+    container_name: tor
+    restart: unless-stopped
+    expose:
+      - "9050"
+
+  backend:
+    build: ./backend
+    environment:
+      - TOR_PROXY=socks5h://tor:9050
+    ports:
+      - "5000:5000"
+    depends_on:
+      - tor
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
